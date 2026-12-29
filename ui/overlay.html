@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src data:; style-src 'self' 'unsafe-inline'">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 'Segoe UI';color:#eef4ee;overflow:hidden}
+.mini{position:relative;border:1px solid #52635f;border-radius:8px;overflow:hidden}
+.mini section{position:relative}
+.mini img{display:block;width:100%;aspect-ratio:1;user-select:none;-webkit-user-drag:none}
+.mini .terrain{opacity:var(--opacity,1)}
+.mini .marks{position:absolute;inset:0;pointer-events:none}
+.mini .marks[hidden]{display:none}
+.mini b,.mini small{display:block;background:#101619db;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;padding:1px 10px;color:#96e8c1}
+.mini small{color:#ced7da}
+.mini button{display:none;position:absolute;right:5px;top:6px;background:#ffbf5f;border:0;padding:7px;color:#16191a;font-weight:bold;border-radius:4px;cursor:pointer}
+.editing button{display:block}
+.editing{border:2px solid #ffbf5f}
+.editing .terrain{cursor:move;touch-action:none;opacity:1}
+.editing small,.editing b{cursor:ns-resize}
+.editing:before{content:attr(data-move);position:absolute;z-index:1;top:10px;left:9px;background:#101416;color:white;padding:2px 7px;pointer-events:none}
+</style>
+<link rel="stylesheet" href="price.css"></head><body><script type="module" src="overlay.js"></script></body></html>

@@ -1,0 +1,7 @@
+requests>=2.31
+mss>=9.0
+rapidfuzz>=3.6
+numpy>=1.26
+Pillow>=10.0
+onnxruntime>=1.18
+rapidocr>=3.10,<4

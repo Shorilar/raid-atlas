@@ -1,0 +1,6 @@
+Bu klasördeki SVG haritalar the-hideout/tarkov-dev-svg-maps deposundandır
+(https://github.com/the-hideout/tarkov-dev-svg-maps, commit 5a8b6115, 16 Şubat 2026).
+Lisans: Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (LICENSE.md).
+Değiştirilmeden, ticari olmayan bu uygulamada çevrimdışı kopya olarak dağıtılır.
+Depo koşulu gereği bu haritalar hile, radar, otomasyon veya piksel botu yazılımlarında
+kullanılamaz; bu uygulama yalnızca oyuncunun kendi ekran görüntüsünden kendi konumunu gösterir.

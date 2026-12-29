@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="228" viewBox="0 0 1140 228" role="img" aria-label="Raid Atlas · Escape from Tarkov companion">
+<defs>
+ <linearGradient id="bg"><stop stop-color="#10181e"/><stop offset="1" stop-color="#14343a"/></linearGradient>
+ <pattern id="grid" width="46" height="46" patternUnits="userSpaceOnUse"><path d="M0 46V0H46" fill="none" stroke="#79ced1" stroke-opacity=".14"/></pattern>
+ <path id="line" d="M490 238Q620 186 675 128T807 113C868 151 994 90 966 41S989-27 1071-40"/>
+</defs>
+<rect width="1140" height="228" rx="16" fill="url(#bg)"/><rect x="545" width="595" height="228" fill="url(#grid)"/>
+<g stroke="#578e87" stroke-opacity=".33" stroke-width="1.4" fill="none">
+ <use href="#line" x="0" y="-94"/>
+ <use href="#line" x="18" y="-81"/>
+ <use href="#line" x="36" y="-68"/>
+ <use href="#line" x="54" y="-55"/>
+ <use href="#line" x="72" y="-42"/>
+ <use href="#line" x="90" y="-29"/>
+ <use href="#line" x="108" y="-16"/>
+ <use href="#line" x="126" y="-3"/>
+ <use href="#line" x="144" y="10"/>
+ <use href="#line" x="162" y="23"/>
+ <use href="#line" x="180" y="36"/>
+ <use href="#line" x="198" y="49"/>
+ <use href="#line" x="216" y="62"/>
+ <use href="#line" x="234" y="75"/>
+ <use href="#line" x="252" y="88"/>
+ <use href="#line" x="270" y="101"/>
+</g>
+<g transform="translate(107 109)">
+<circle r="56" fill="#0b151a" stroke="#495c5c" stroke-width="1.8"/><path d="M-67 0h22M45 0h22M0-67v22M0 45v22" stroke="#ffbf60" stroke-width="3"/>
+<g transform="rotate(28)"><path d="M0-45 29 34 0 18-29 34Z" fill="#ffbf60"/><path d="M0-45 0 18-29 34Z" fill="#ffe0a5"/></g>
+</g>
+<g font-family="Segoe UI,Arial,sans-serif"><text x="202" y="81" fill="#70ded0" font-size="14" letter-spacing="4" font-weight="bold">ESCAPE FROM TARKOV</text>
+<text x="197" y="151" fill="#f4f2e9" font-size="72" font-weight="900" letter-spacing="-2">RAID <tspan fill="#ffc065">ATLAS</tspan></text>
+<path d="M678 181 743 123 835 147 921 64 1010 88" fill="none" stroke="#fabe5b" stroke-width="3" stroke-dasharray="7 6"/>
+<g fill="#182024" stroke="#fabe5b" stroke-width="3"><circle cx="743" cy="123" r="6"/><circle cx="835" cy="147" r="6"/><circle cx="921" cy="64" r="6"/></g>
+<path d="M690 168 681 196 674 184 658 181Z" fill="#61d9ff"/><circle cx="1010" cy="88" r="17" fill="#54edbc"/>
+<path d="m1003 95 14-14m-13 0h13v13" stroke="#173732" stroke-width="3" fill="none"/>
+<text x="979" y="128" font-size="14" font-weight="bold" fill="#7ff6ce" letter-spacing="2">EXFIL</text></g>
+</svg>

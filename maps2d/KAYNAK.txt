@@ -1,0 +1,6 @@
+maps.json      : the-hideout/tarkov-dev src/data/maps.json (harita dönüşümü, kat kapsamları)
+extracts.json  : json.tarkov.dev/regular/maps + maps_en + maps_tr (1 Aralık 2026) — çıkış ve transit
+                 noktaları; biçim: {harita: {c: kuzey dönüşü, e: [[ad_en, ad_tr|0, p/s/b, x, z, y,
+                 şalter, eşya/ödeme]], t: [[ad, hedef_harita, x, z, y]]}}. SHA-256 kaynakla doğrulandı.
+map_ids.json   : aynı API'den nameId / scenePath -> harita adı.
+svg/           : the-hideout/tarkov-dev-svg-maps (CC BY-NC-SA 4.0), bkz. svg/KAYNAK.txt
