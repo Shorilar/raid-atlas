@@ -5,12 +5,14 @@ const {maps}=require('./atlas.cjs')
 const {modes}=require('./sync.cjs')
 
 function downloads(has=file=>existsSync(join(__dirname,'data',file))){
- const missing=Object.keys(modes).filter(mode=>!has(mode+'.json'))
  const regions=Object.keys(maps)
  const jobs=[]
- if(missing.length)jobs.push(['sync.cjs',missing,'Catalogs / Kataloglar'])
  const files=['nav3d.json','nav3d.bin','buildings.json','pois.json','spawns.json','stairs.json','locks.json','loot.json','places.json']
  if(regions.some(k=>files.some(f=>!has(k+'/'+f))))jobs.push(['atlas.cjs',[],'Navigation / Navigasyon'])
+ // prepareExits reads each region's pois.json while building the catalogs.
+ const refreshExits=regions.some(k=>!has(k+'/pois.json'))
+ const missing=Object.keys(modes).filter(mode=>refreshExits||!has(mode+'.json'))
+ if(missing.length)jobs.push(['sync.cjs',missing,'Catalogs / Kataloglar'])
  for(const map of regions){
   const model=map+'/model/'
   if(!has(model+'environment.json')||!has(model+'high.json')||!has(model+'outline.png')||!has(model+'area.png')||(map!=='streets'&&!has(model+'tiles.json')))
