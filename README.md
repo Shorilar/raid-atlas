@@ -1,58 +1,106 @@
 ![Raid Atlas — Escape from Tarkov companion](docs/atlas.svg)
 
 <p align="center">
-  <a href="https://github.com/Shorilar/raid-atlas/releases/latest/download/Raid-Atlas-0.1.0-win-x64.zip"><strong>↓ Download Windows ZIP · Windows için indir</strong></a>
+  <a href="https://github.com/Shorilar/raid-atlas/releases/download/v0.1.1/Raid-Atlas-0.1.1-win-x64.zip"><strong>↓ Download Windows x64 · Windows için indir</strong></a>
   &nbsp; · &nbsp; <a href="docs/KULLANIM.md">Türkçe kılavuz</a>
   &nbsp; · &nbsp; <a href="https://github.com/Shorilar/raid-atlas/releases">Releases</a>
   &nbsp; · &nbsp; <a href="https://github.com/Shorilar/raid-atlas/issues/1">Help wanted</a>
 </p>
+<p align="center"><b>v0.1.1 &nbsp; / &nbsp; English + Türkçe &nbsp; / &nbsp; 11 maps &nbsp; / &nbsp; Local OCR included</b></p>
 
-**Where is the quest item? Which extract did I get? Do I still need these Bolts?** Raid Atlas puts those answers on a map and a small item card while you play Escape from Tarkov on Windows.
+**Plan your next stop, find the right floor and decide what to take home.** Raid Atlas is a Windows companion for Escape from Tarkov. It tracks quests from your logs, plots routes on the map and reads item names on your screen.
 
-**Görev eşyası hangi katta? Bu raid’de hangi çıkışlarım var? Bulduğum Bolts hâlâ lazım mı?** Raid Atlas, görevlerini ve çıkışlarını haritada gösterir. Eşya kartında satış fiyatlarıyla kalan Hideout ihtiyaçlarını yan yana görebilirsin.
+**Haritaya işaret koy, rotanı gör, bulduğun eşyanın ne işe yaradığını öğren.** Görev takibi oyun loglarından otomatik güncellenir. Eşya ve çıkış okuma için gereken Python, RapidOCR ve modeller ZIP’e dahil.
 
-![Customs in Raid Atlas, showing the railway, cranes and industrial yard](docs/quality-site.png)
+> **[Download the Windows ZIP](https://github.com/Shorilar/raid-atlas/releases/download/v0.1.1/Raid-Atlas-0.1.1-win-x64.zip)** · Extract the entire folder and run **Raid Atlas.exe**. No Python installation. First launch downloads maps and catalogs.  
+> **[Windows ZIP’ini indir](https://github.com/Shorilar/raid-atlas/releases/download/v0.1.1/Raid-Atlas-0.1.1-win-x64.zip)** · Tamamını bir klasöre çıkar ve **Raid Atlas.exe** dosyasını aç. İlk açılışta haritalar ve kataloglar internetten indirilir.
 
-*Customs in the 3D viewer · Raid Atlas 3D görünümü · Map data by [Caleb Hnatiw](https://calebhnatiw.github.io/eft/)*
-
-## From spawn to extract
-
-| Before the raid | In the raid | Back in the stash |
-| --- | --- | --- |
-| Pick a PvE, PvP or PvP Season profile. Set your Hideout levels and review active objectives. | Open **F12**, hover a quest to read the objective and check possible item spawns. Plan a route through buildings and between floors. | Compare flea and trader prices, fees and 24-hour averages. Check which quests and future upgrades still need each item. |
+## Drop a pin, get a route · Otomatik rota
 
 <table>
-<tr><th>Woods · Minimap</th><th>Bolts · Item card</th></tr>
-<tr><td align="center"><img src="docs/woods-label3d.png" alt="Woods minimap at USEC Camp" width="264"></td><td align="center"><img src="docs/price-en.png" alt="Bolts with sample prices and remaining Hideout upgrades" width="352"></td></tr>
-<tr><td>Nearby place names, active objectives and loot markers. The full map shows all detected extracts. The minimap shows nearby ones within 40 m.</td><td>Set station levels in <b>Settings → Hideout</b> to remove completed upgrades. Armor, plates and ammunition have their own stats. Prices shown here are examples.</td></tr>
+<tr>
+<td width="46%" align="center"><img src="docs/customs-route.png" alt="An orange route from the player to a waypoint on Customs" width="412"></td>
+<td width="54%" valign="top">
+
+### Customs · F12 → Route
+
+Select **Route** and click your stops in order. Raid Atlas traces a path along the walking network from your last position. Right-click to remove a marker.
+
+**F12 → Rota** ile gitmek istediğin noktaları sırayla işaretle. Atlas son konumundan başlayarak yürüyüş yollarını takip eden çizgiyi otomatik çizer. Konum ölçümün yoksa ilk işaret başlangıç olur.
+
+**Solid line** · Calculated path  
+**Dashed line** · Direction only, no connected path found
+
+Kapıları, şalterleri ve mayınları kontrol et. Rota, mayınlı alanlardan otomatik olarak kaçınmaz.
+
+</td>
+</tr>
 </table>
 
-- **11 regions in 2D, 10 in 3D.** Rotate and tilt the scene, inspect floors or hide vegetation. Terminal has a 2D map only.
-- **English and Türkçe.** Switch in Settings. Item, quest, location and equipment names stay in English so you can match them to the game.
-- **Local processing.** Raid Atlas reads local logs and EFT screenshot filenames. Optional OCR reads item labels and the extract list locally. The app contacts external services for maps, catalogs, icons, prices and promo codes.
-- **Position is a snapshot.** The arrow shows your last measurement. Take another in-game screenshot to update it, or set a position manually. Loot markers show possible spawns. Always check extraction conditions in game.
+## Read the map · Haritayı oku
 
-## Get started · İlk kurulum
+![Woods in 3D with green extraction points, orange named transits and red hatched minefields](docs/gallery-woods.png)
 
-1. Download the **[Windows x64 ZIP](https://github.com/Shorilar/raid-atlas/releases/latest/download/Raid-Atlas-0.1.0-win-x64.zip)**, extract the entire folder somewhere writable and open **Raid Atlas.exe**. The unsigned build includes Electron. First launch needs internet access to download map and catalog data. Allow about 1 GB of free space before optional OCR.
-2. Choose a language and profile. Check the detected game or Logs folder. Run EFT in borderless windowed mode.
-3. Take a screenshot with **EFT’s own screenshot key**. Use **F12** for the world map, **F6** for the minimap, **F7** to move it, **F9** for floors and **Ctrl + F8** to switch between 2D and 3D.
+| Woods · 3D | English | Türkçe |
+| --- | --- | --- |
+| 🟢 **Extract** | See every detected extract on the world map. The minimap shows nearby exits within 40 m. | Dünya haritasında okunan tüm çıkışları, minimapte 40 m içindekileri gör. |
+| 🟠 **Transit** | Orange markers name the destination. Click a transit in the sidebar to center the map. | Turuncu işaretler hedef haritayı gösterir. Yan paneldeki isme tıklayıp geçiş noktasına odaklan. |
+| 🔴 **Minefield** | Red hatching marks mapped minefields in 3D. Routes do not automatically avoid them. | Kırmızı tarama, veride bulunan mayın bölgelerini gösterir. İşaretsiz alanların güvenli olduğu garanti edilmez. |
 
-**Türkçe** · ZIP’in tamamını yazma iznin olan bir klasöre çıkar ve **Raid Atlas.exe** dosyasını aç. İlk açılışta haritalar ve kataloglar indirilir. Türkçe’yi seç, profilini ve oyun klasörünü kontrol et. Konumu güncellemek için oyunun ekran görüntüsü tuşuna bas. [Kısayollar, görevler ve Hideout ayarları →](docs/KULLANIM.md)
+Switch between **11 2D maps** and **10 3D scenes** with **Ctrl + F8**. Rotate the view, inspect individual floors or hide vegetation. Terminal is 2D only.
 
 <details>
-<summary><b>Optional OCR · İsteğe bağlı eşya ve çıkış okuma</b></summary>
+<summary><b>Explore Customs in 3D · Customs’ı yakından gör</b></summary>
 
-Install Python 3.13 x64. Close Raid Atlas and run these commands in PowerShell from the extracted folder. Reopen the app and enable the OCR features in Settings. Item search and the maps work without Python.
+![Customs industrial yard in Raid Atlas](docs/quality-site.png)
 
-Python 3.13 x64 kurduktan sonra uygulamayı kapat. Çıkardığın klasörde PowerShell açıp aşağıdaki komutları çalıştır. Uygulamayı yeniden aç ve Ayarlar’dan istediğin okuma seçeneklerini etkinleştir.
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r ocr/requirements.txt
-```
+*3D data by [Caleb Hnatiw](https://calebhnatiw.github.io/eft/).*
 
 </details>
+
+## Follow your quests · Otomatik görev takibi
+
+<table>
+<tr><td width="56%"><img src="docs/gallery-goal.png" alt="Chumming objective at Dorms with the requested item, floor and quantity"></td><td width="44%"><img src="docs/gallery-progress.png" alt="Sample profile showing completed and active quests"></td></tr>
+<tr><td valign="top"><b>Hover a quest marker.</b> For Chumming, the tooltip tells you to stash three Golden neck chains in the microwave on the third floor of Dorms.</td><td valign="top"><b>Automatic progress.</b> Raid Atlas reads start, completion and failure events from available EFT logs. PvE, PvP and PvP Season have separate histories.</td></tr>
+<tr><td valign="top">Haritada <b>!</b> simgesine gel. Hangi kata gideceğini, hangi eşyadan kaç tane gerektiğini ve ne yapacağını görev açıklamasından öğren.</td><td valign="top">Görev durumları oyun loglarından güncellenir. Eksik kayıtları elle düzeltebilir ve bitirdiğin adımları işaretleyebilirsin.</td></tr>
+</table>
+
+## Keep it or sell it? · Eşya kartları
+
+Press **F4** to enable local item recognition. Hold the cursor near an item name while EFT is in the foreground. You can also search the item guide in English or Turkish.
+
+**F4** ile eşya okumayı aç. Oyun ön plandayken imleci eşyanın adında kısa süre beklet. Flea fiyatını, 24 saatlik ortalamayı, tahmini komisyonu ve en iyi Trader teklifini karşılaştır.
+
+<table>
+<tr><th width="50%">Ammo · Mühimmat</th><th width="50%">Armor · Zırh</th></tr>
+<tr><td align="center"><img src="docs/gallery-ammo.png" width="352" alt="M855A1 with 44 Penetration, 49 Damage, 47 Armor damage and 945 m/s Velocity"></td><td align="center"><img src="docs/gallery-carrier.png" width="352" alt="Osprey with default armor class 5 and soft armor 3"></td></tr>
+<tr><td valign="top"><b>M855A1</b> · Compare Penetration, Damage, Armor damage and Velocity. Bu örnekte Penetration değeri 44.</td><td valign="top"><b>Osprey MK4A</b> · Compare the default armor class with Soft armor. Kart standart donanımı gösterir. Takılı plakaları okumaz.</td></tr>
+<tr><th>Keys · Anahtarlar</th><th>Plates · Zırh plakaları</th></tr>
+<tr><td align="center"><img src="docs/gallery-key.png" width="352" alt="Dorm room 220 key is used on Customs for Chemical Parts 1 and 2"></td><td align="center"><img src="docs/gallery-plate.png" width="352" alt="SAPI level III+ plate with Plate class 5 and relevant quests"></td></tr>
+<tr><td valign="top"><b>Dorm room 220 key</b> · See the map and related quests together. Customs’ta kullanılan anahtarın Chemical - Part 1 ve Part 2 ile ilişkisini gör.</td><td valign="top"><b>SAPI level III+</b> · Check Plate class and outstanding quest requirements. Plakanın sınıfını ve görevlerde gereken adetleri karşılaştır.</td></tr>
+<tr><th>Hideout · Bolts</th><th>Dashboard · Promo codes</th></tr>
+<tr><td align="center"><img src="docs/price-en.png" width="352" alt="Bolts price comparison and remaining Hideout upgrade requirements"></td><td align="center"><img src="docs/gallery-promo.png" width="352" alt="Community promo codes with a copy button for each code"></td></tr>
+<tr><td valign="top">Set station levels in <b>Settings → Hideout</b>. Tamamladığın geliştirmeler karttan kalkar. Kalan ihtiyaçları istasyon, seviye ve adetle gör.</td><td valign="top">Copy a code from the dashboard in one click. Ana merkezde topluluk kodlarını görüp kopyala. Kodlar zamanla geçersiz olabilir.</td></tr>
+</table>
+
+*Screenshots show example profiles, prices and codes. Game names and equipment terms stay in English in both interface languages.*
+
+## First raid · İlk raid
+
+1. Extract the [Windows x64 ZIP](https://github.com/Shorilar/raid-atlas/releases/download/v0.1.1/Raid-Atlas-0.1.1-win-x64.zip) to a writable folder. Keep **runtime** and the other folders beside **Raid Atlas.exe**. The build is unsigned. Allow about 2 GB of free space during extraction and setup.
+2. Choose English or Türkçe, pick a profile and check the game or Logs folder. Use borderless windowed mode. The extract reader can be switched on or off separately in Settings.
+3. Take a screenshot with **EFT’s own screenshot key** to update the blue arrow. The filename supplies position and heading. The arrow stays at that measurement until another screenshot or manual correction.
+
+| Shortcut | Action | İşlem |
+| --- | --- | --- |
+| **F12** | World map | Dünya haritası |
+| **F6 / F7** | Toggle / move minimap | Minimap aç, kapat veya taşı |
+| **F9** | Change floor | Kat değiştir |
+| **Ctrl + F8** | 2D / 3D | Harita görünümünü değiştir |
+| **F4** | Toggle item OCR | Eşya adı okumayı aç veya kapat |
+
+**Privacy** · Log parsing and OCR run locally. The app contacts external services for maps, catalogs, prices, icons and promo codes. [Türkçe kullanım kılavuzu →](docs/KULLANIM.md)
 
 ## To-do · Yardım arıyoruz
 
@@ -63,9 +111,10 @@ The scope is the map marker only. Please leave game controls, memory, network tr
 
 ## Build from source
 
-Use Windows x64, Node.js 26 with npm, and the .NET Framework 4.x compiler. Run in PowerShell from the repository root. Initial data downloads are needed for the integration tests.
+Developers need Windows x64, Python 3.13 x64 with pip, Node.js 26 with npm and the .NET Framework 4.x compiler. Run in PowerShell from the repository root. Initial data downloads are needed for the integration tests.
 
 ```powershell
+python build-ocr.py runtime
 npm.cmd ci
 node node_modules/electron/install.js
 .\build-reader.ps1
@@ -73,6 +122,7 @@ node atlas.cjs
 node models.cjs
 npm.cmd run sync
 npm.cmd test
+.\tests\portable-ocr.ps1 -App .
 npm.cmd start
 ```
 
@@ -86,6 +136,7 @@ Run `.\package-windows.ps1` to build the Windows ZIP and SHA-256 checksum in `di
 
 Raid Atlas application code is available under the [MIT License](LICENSE). This is an independent community project. It is unaffiliated with Battlestate Games. Escape from Tarkov and its assets belong to their respective owners.
 
+- The ZIP includes [CPython 3.13.17](https://www.python.org/downloads/release/python-31317/), RapidOCR, PaddleOCR models, ONNX Runtime, Microsoft Visual C++ runtime libraries and [pinned dependencies](ocr/windows-x64.txt). See `runtime/LICENSE.txt`, `runtime/RapidOCR-LICENSE`, `runtime/RapidOCR-MODEL_LICENSES.md` and package notices under `runtime/Lib/site-packages`.
 - [tarkov.dev](https://tarkov.dev/api) supplies game data, prices, quest coordinates, translations and map metadata.
 - [2D SVG maps](https://github.com/the-hideout/tarkov-dev-svg-maps) retain their [CC BY-NC-SA 4.0 license](maps2d/svg/LICENSE.md) and [source notices](maps2d/svg/KAYNAK.txt). The noncommercial restriction applies to these maps.
 - [Caleb Hnatiw’s EFT maps](https://calebhnatiw.github.io/eft/) and [Customs](https://calebhnatiw.github.io/Tarkov-Customs-Map/) provide 3D scenes and navigation data downloaded on first launch.

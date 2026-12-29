@@ -77,6 +77,7 @@ async function addGround(target,drawing,land){
  const [tiles,extra]=await Promise.all([window.atlas.call('model',drawing.map,-1),environment(drawing.map).catch(e=>console.warn(e.message))])
  if(scene!==target){extra?.area.dispose();extra?.outline.dispose();return}
  drawing.environment=!!extra
+ drawing.tiles=tiles
  if(extra){
   env=extra
   foliage=forest(extra.trees)

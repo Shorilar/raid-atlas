@@ -6,7 +6,9 @@ $stage = Join-Path $PSScriptRoot ("dist/build-" + [guid]::NewGuid())
 $app = Join-Path $stage 'Raid Atlas'
 New-Item -ItemType Directory -Path "$app/data", "$app/ocr" -Force | Out-Null
 Copy-Item -Path *.cjs,package.json,package-lock.json,README.md,LICENSE,ui,maps2d,docs -Destination $app -Recurse
-Copy-Item -Path ocr/*.py,ocr/requirements.txt,ocr/tips.json -Destination "$app/ocr"
+Copy-Item -Path ocr/*.py,ocr/requirements.txt,ocr/windows-x64.txt,ocr/tips.json -Destination "$app/ocr"
+python build-ocr.py "$app/runtime"
+if ($LASTEXITCODE) {throw "Portable OCR build failed"}
 Copy-Item -LiteralPath data/quest-locations.json -Destination "$app/data"
 $csc = "$env:SystemRoot\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 & $csc /nologo /optimize+ /target:exe "/out:$app/Reader.exe" Reader.cs Focus.cs

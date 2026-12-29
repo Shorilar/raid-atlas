@@ -50,6 +50,20 @@ function armorInfo(item,items={}){
  const soft=unique(slots.map(s=>s.class)).sort((a,b)=>a-b)
  return {level:p.class,carrier:true,soft}
 }
+function mapLayers(m,en,regions){
+ const point=({x,y,z})=>({x:-x,y,z})
+ const valid=p=>p&&[p.x,p.y,p.z].every(Number.isFinite)
+ const transits=(m.transits||[]).filter(t=>valid(t.position)).map(t=>{
+  const target=regions[t.map]
+  const description=en[t.description]
+  const name=description&&description!==t.description&&!/_DESC$/i.test(description)?
+   description:('Transit to '+(en[target?.name]||target?.normalizedName||'…'))
+  return {...point(t.position),name}
+ })
+ const mines=(m.hazards||[]).filter(h=>h.hazardType==='minefield'&&h.outline?.length>=3&&h.outline.every(valid))
+  .map(h=>h.outline.map(point))
+ return {transits,mines}
+}
 async function sync(mode,local=false){
  if(!Object.hasOwn(modes,mode)) throw Error('Mod tanımsız')
  const files='tasks tasks_en tasks_tr maps maps_en maps_tr hideout hideout_en items items_en items_tr traders traders_en'.split(' ')
@@ -58,12 +72,14 @@ async function sync(mode,local=false){
   const text=local?fs.readFileSync('cache/'+k,'utf8'):await read('https://json.tarkov.dev/'+mode+'/'+k)
   data[k]=JSON.parse(text).data
  }))
- const exits={},ids={},keys={},needs={},hide={}
+ const exits={},layers={},ids={},keys={},needs={},hide={}
  const add=(obj,id,x)=>{if(id)(obj[id]??=[]).push(x)}
  for(const m of Object.values(data.maps.maps)){
   const map=ids[m.id]=alias[m.normalizedName]||m.normalizedName
-  if(Object.hasOwn(maps,map)&&!exits[map]&&!/night-|dark|tutorial|ground-zero-21/.test(m.normalizedName))
+  if(Object.hasOwn(maps,map)&&!exits[map]&&!/night-|dark|tutorial|ground-zero-21/.test(m.normalizedName)){
    exits[map]=require('./exits.cjs').prepareExits(map,m,data.maps_en,data.maps_tr)
+   layers[map]=mapLayers(m,data.maps_en,data.maps.maps)
+  }
   for(const l of m.locks||[])add(keys,l.key,maps[map]||map)
   for(const id of m.accessKeys||[])add(keys,id,maps[map]||map)
  }
@@ -102,7 +118,7 @@ async function sync(mode,local=false){
   if(t)save('terminal',{spawns:t.spawns.filter(s=>s.sides.includes('pmc')&&s.categories.includes('player')).map(point),
    locks:t.locks.map(l=>({...point(l),name:items.find(i=>i.id===l.key)?.name||'Kilit'})),places:[],stairs:[],loot:[],exits:[]})
  }
- save(mode,{tasks,items,exits,stations:stationInfo(data.hideout,data.hideout_en),updated:new Date().toISOString()})
+ save(mode,{tasks,items,exits,layers,stations:stationInfo(data.hideout,data.hideout_en),updated:new Date().toISOString()})
  console.log(mode,items.length,tasks.length)
 }
 function ammoInfo({properties:p}){
@@ -122,7 +138,7 @@ function priceInfo(i,market={}){
  }
  return {price,avg,fee,banned,offers:i.lastOfferCount}
 }
-module.exports={priceInfo,ammoInfo,armorInfo,stationInfo,sync,codes,promo,modes,dest,restoreSpawns}
+module.exports={priceInfo,ammoInfo,armorInfo,stationInfo,sync,codes,promo,modes,dest,restoreSpawns,mapLayers}
 if(require.main===module)(async()=>{
  await codes().catch(e=>console.error(e.message))
  for(const m of process.argv.length>2?process.argv.slice(2):Object.keys(modes))await sync(m).catch(e=>{console.error(e);process.exitCode=1})

@@ -175,6 +175,7 @@ function watchShots(){
  watcher.on('error',()=>{watcher?.close();watcher=null})
 }
 function sessionLogs(){
+ if(test&&process.argv.includes('--gallery'))return sampleLogs
  const s=logs.scan(folder)
  if(test)s.raid=testRaid
  return s
@@ -217,7 +218,10 @@ function ocr(prices){
  if(reader&&(!active||ocrMode!==cfg.mode)){reader.kill();reader=null;hideTip()}
  if(reader)return configure()
  if(!active||test||!Object.hasOwn(modes,cfg.mode))return
- const py=[path.join(__dirname,'.venv','Scripts','python.exe'),path.join(app.getPath('home'),'AppData','Local','TarkovFiyat','venv','Scripts','python.exe')].find(p=>fs.existsSync(p))||'python.exe'
+ // Releases always use their isolated runtime. Only source checkouts use a venv.
+ const bundled=fs.existsSync(path.join(__dirname,'runtime'))
+ const py=bundled?path.join(__dirname,'runtime','python.exe'):
+  [path.join(__dirname,'.venv','Scripts','python.exe'),path.join(app.getPath('home'),'AppData','Local','TarkovFiyat','venv','Scripts','python.exe')].find(p=>fs.existsSync(p))||'python.exe'
  ocrMode=cfg.mode
  const proc=reader=spawn(py,['-B','-u','-X','utf8','-m','ocr.bridge',cfg.mode],{cwd:__dirname,windowsHide:true})
  proc.stderr.on('data',msg=>console.error(msg.toString()))
@@ -234,8 +238,12 @@ function ocr(prices){
   readItem(line,ocrMode)
  })
  configure()
- proc.on('error',()=>send('notice','RapidOCR çalışma ortamı bulunamadı'))
- proc.on('exit',code=>{if(reader===proc){reader=null;hideTip();if(code)send('notice','RapidOCR başlatılamadı. Python bağımlılıklarını kontrol et.')}})
+ proc.on('error',err=>console.error(err.message))
+ proc.on('close',code=>{
+  if(reader!==proc)return
+  reader=null;hideTip()
+  if(code)send('notice',bundled?'RapidOCR başlatılamadı. ZIP’in tamamını yeni bir klasöre çıkar.':'RapidOCR başlatılamadı. Python bağımlılıklarını kontrol et.')
+ })
 }
 function refresh(mode){
  if(syncing||!Object.hasOwn(modes,mode)||test)return
@@ -329,9 +337,12 @@ ipcMain.handle('atlas',async(e,op,a,b,c)=>{
  case 'ready':uiReady=true;last='';lastShot=0;seenShot='';observe();ocr(cfg.ocr);break
  }
 })
+let sampleLogs
 app.whenReady().then(async()=>{
  if(!await require('./first-run.cjs').prepare({BrowserWindow,dialog,test})){app.quit();return}
- folder=logs.discover(cfg.folder)
+ if(test&&process.argv.includes('--gallery')){
+  sampleLogs=require('./smoke.cjs').gallery(logs.scan(null),read(dest('pve'),{}).tasks)
+ }else folder=logs.discover(cfg.folder)
  worker=new Worker(path.join(__dirname,'nav.cjs'))
  modelWorker=new Worker(path.join(__dirname,'model.cjs'))
  for(const w of [worker,modelWorker])w.on('message',({id,result,error})=>{const p=pending.get(id);pending.delete(id);if(error)p.reject(Error(error));else p.resolve(result)})

@@ -92,6 +92,8 @@ input[type=checkbox]{width:18px;height:18px;flex:none}
 .side summary{color:#ffd796}
 @media(max-width:1150px){.mapPage .side{width:235px}}
 .raidExits{padding-bottom:6px}
-.side .exitRow{display:flex;width:100%;justify-content:space-between;align-items:center;gap:6px;margin:5px 0;padding:6px 8px;text-align:left;border:1px solid #29483e;color:#8bebbf;background:#142825}
+.side .exitRow,.side .transit{display:flex;width:100%;justify-content:space-between;align-items:center;gap:6px;margin:5px 0;padding:6px 8px;text-align:left;border:1px solid #29483e;color:#8bebbf;background:#142825}
 .side .exitRow:hover{background:#204139}
-.exitRow small{white-space:nowrap}
+.side .transit{border-color:#754720;color:#ff9d52;background:#2e2015}
+.side .transit:hover{background:#49301c}
+.exitRow small,.transit small{white-space:nowrap}

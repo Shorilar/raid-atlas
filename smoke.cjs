@@ -135,6 +135,58 @@ module.exports=async(w,app,mini,startRaid,toggle,tip,readItem,focusTest,exitList
   const mode=await run("window.atlas.call('boot').then(s=>s.cfg.mode)")
   const cards=require('./data/'+mode+'.json').items
   await switchLanguage('en')
+  if(process.argv.includes('--gallery')){
+   const capture=async(name,rect)=>{
+    // Flush the previous frame of the hidden test window.
+    await w.webContents.capturePage()
+    await wait(250)
+    const image=await w.webContents.capturePage(rect)
+    fs.writeFileSync('cache/gallery-'+name+'.png',image.toPNG())
+   }
+   await click('[data-c=page][data-v=home]')
+   await wait(900)
+   for(const [name,index] of [['progress',1],['promo',3]]){
+    const bounds=await run(`(()=>{const {x,y,width,height}=document.querySelectorAll('.dash>.card')[${index}].getBoundingClientRect();return {x:Math.floor(x),y:Math.floor(y),width:Math.ceil(width),height:Math.ceil(height)}})()`)
+    await capture(name,bounds)
+   }
+   for(const [name,short] of [['ammo','M855A1'],['carrier','Osprey MK4A (P)'],['plate','SAPI III+'],['key','Dorm 220'],['bolts','Bolts']]){
+    const item=cards.find(i=>i.short===short)
+    readItem('item '+item.id+' 259 604 371 643 251 647',mode)
+    await wait(650)
+    const card=await tip.webContents.executeJavaScript('document.body.innerText')
+    if(!card.includes(item.name)||name==='key'&&!card.includes('Chemical'))throw Error('Incomplete gallery card '+card)
+    fs.writeFileSync('cache/gallery-'+name+'.png',(await tip.webContents.capturePage()).toPNG())
+    readItem('hide',mode)
+   }
+   await click('[data-c=page][data-v=map]')
+   await wait(1900)
+   const rect=await run(`(()=>{
+    const c=document.querySelector('#world'),hit=c.hits.find(h=>h.goal?.title==='Chumming')
+    c.onpointermove({offsetX:hit.x,offsetY:hit.y})
+    const tip=document.querySelector('#goalTip')
+    if(tip.hidden)throw Error('Missing tooltip')
+    const box=tip.getBoundingClientRect(),world=c.getBoundingClientRect()
+    return {x:Math.round(Math.max(world.left,Math.min(world.right-550,box.x+box.width/2-275))),y:Math.round(Math.min(world.bottom-330,box.y-180)),width:550,height:330}
+   })()`)
+   await wait(100)
+   await capture('goal',rect)
+   await run(`(()=>{const s=document.querySelector('#map');s.value='woods';s.dispatchEvent(new Event('change',{bubbles:true}))})()`)
+   await wait(1000)
+   await click('[data-c=dim][data-v="3D"]')
+   await wait(2700)
+   const bounds=await run(`(()=>{
+    const c=document.querySelector('#world')
+    const buttons=[...document.querySelectorAll('.transit')]
+    if(!buttons.some(b=>b.innerText.includes('Transit to Factory'))||!c.hits.some(h=>h.title==='Transit to Factory'))throw Error('Missing Woods transit')
+    const {x,y,width,height}=c.getBoundingClientRect()
+    return {x:Math.round(x),y:Math.round(y),width:Math.floor(width),height:Math.floor(height)}
+   })()`)
+   await capture('woods',bounds)
+   await click('[data-c=showTransit][data-v="0"]')
+   await wait(500)
+   if(!await run("document.querySelector('#world').hits.some(h=>h.title==='Transit to Factory'&&Math.abs(h.x-document.querySelector('#world').clientWidth/2)<2)"))throw Error('Transit focus')
+   save('Gallery OK');app.quit();return
+  }
   const bolt=cards.find(i=>i.short==='Bolts')
   readItem('item '+bolt.id+' 259 604 371 643 251 647',mode)
   await wait(500)
@@ -307,4 +359,13 @@ module.exports=async(w,app,mini,startRaid,toggle,tip,readItem,focusTest,exitList
   save('OK')
  }catch(e){save(e.stack);process.exitCode=1}
  app.quit()
+}
+
+// Public screenshots must not expose local sessions, installation paths or progress.
+module.exports.gallery=(sample,tasks)=>{
+ const names=['Chumming','Chemical - Part 1','Background Check','Delivery From the Past','Pharmacist','The Extortionist','Golden Swag']
+ sample.folder='Demo';sample.mode='pve';sample.seen=['pve'];sample.total=3
+ for(const t of tasks.filter(t=>names.includes(t.name)))sample.profiles.pve[t.id]={state:'active',time:1}
+ for(const t of tasks.filter(t=>!names.includes(t.name)).slice(0,42))sample.profiles.pve[t.id]={state:'done',time:1}
+ return sample
 }

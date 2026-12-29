@@ -1,8 +1,8 @@
 # Raid Atlas · Kullanım kılavuzu
 
-[GitHub](https://github.com/Shorilar/raid-atlas) · [Windows ZIP](https://github.com/Shorilar/raid-atlas/releases/latest/download/Raid-Atlas-0.1.0-win-x64.zip)
+[GitHub](https://github.com/Shorilar/raid-atlas) · [Windows ZIP](https://github.com/Shorilar/raid-atlas/releases/download/v0.1.1/Raid-Atlas-0.1.1-win-x64.zip)
 
-ZIP’in tamamını yazma iznin olan bir klasöre çıkar. İlk açılışta haritalar ve kataloglar internetten indirilir. Bir hata alırsan bağlantını kontrol et ve **Tekrar dene** ile devam et. Eşya ve çıkış listesi okuma için Python 3.13 ile aşağıdaki ilk iki kurulum komutunu çalıştırıp uygulamayı yeniden aç.
+ZIP’in tamamını yazma iznin olan bir klasöre çıkar. İlk açılışta haritalar ve kataloglar internetten indirilir. Bir hata alırsan bağlantını kontrol et ve **Tekrar dene** ile devam et. **OCR pakete dahil.** Python, pip veya model kurmana gerek yok. Eşya adını okumak için **F4** ile özelliği aç. **Ayarlar → Raid başında çıkışları otomatik oku** ile çıkış listesinin taranmasını ayrı yönetebilirsin. `runtime` klasörünü uygulamayla birlikte tut.
 
 Windows için Türkçe ve İngilizce Escape from Tarkov yardımcı uygulaması. Proje klasöründeki **Raid Atlas.exe** ile açılır. Başlatıcı ve kaynak dosyaları aynı klasörde tut. Uygulama yönetici yetkisi istemez.
 
@@ -50,6 +50,9 @@ Ayarlar → Tuş atamaları bölümünde işlemin karşısındaki tuşa tıklay�
 
 ## Harita ve doğruluk
 
+- **Transit** noktaları 2D ve 3D dünya haritasında turuncu ⇄ simgesi ve hedef haritanın adıyla gösterilir. Yan panelde isme tıklayarak o noktaya odaklan. Minimapte 40 metre içinde görünürler. Transit listesi harita verisinden gelir. O anda kullanılabilir olduğunu oyundan doğrula.
+- **3D mayın bölgeleri** kırmızı çapraz taramayla gösterilir. Katmanlar menüsünden Transit ve Mayın bölgesi görünürlüğünü ayrı değiştirebilirsin. Veri eksik olabilir. Rota hesabı bu alanları otomatik olarak dışlamaz.
+
 - **Minimap** etkin profilde raid haritası algılandığında ilk ölçüme kadar genel haritayı gösterir. “Konum bekleniyor” yazarken oyunun kendi ekran görüntüsü tuşunu kullan. Raid Atlas raid sırasında açılırsa o raide ait son görüntüyü arar.
 - **Mavi ok** son EFT ekran görüntüsü alındığı andaki konumu ve yönü gösterir. **Ölçüm** yanındaki saat, görüntünün bilgisayara kaydedildiği zamandır. Oyun içinde hareket ettiğinde ok sabit kalır. Yeni ölçüm için oyunun ekran görüntüsü tuşuna bas. Uygulama dosya adındaki koordinatları ve yönü okur.
 - **Elle** konum seçtiğinde yönü belirleyene kadar mavi nokta görünür. Ölçülen konumun yalnızca yönünü değiştirirsen **Yön elle** ibaresi görünür. Otomatik kat seçimi, rota başlangıcı ve çıkış mesafeleri son konuma göre hesaplanır.
@@ -70,11 +73,13 @@ Ayarlar → Tuş atamaları bölümünde işlemin karşısındaki tuşa tıklay�
 - [Tarkov.dev JSON API](https://tarkov.dev/api) görev, yerelleştirme, ekipman, tüccar ve piyasa verilerini sağlar. **Yenile** veya çalışan uygulamadaki 20 dakikalık zamanlayıcı seçili modun verilerini günceller. Eşya simgeleri çevrimiçi yüklenir.
 - [Caleb Hnatiw 3D Maps](https://calebhnatiw.github.io/eft/) ve [Customs](https://calebhnatiw.github.io/Tarkov-Customs-Map/) harita ve navigasyon verilerinin kaynağıdır. İlk açılışta yerel kullanım için önbelleğe alınır. Üçüncü taraf içeriklerini yeniden dağıtmadan önce izinlerini kontrol et.
 - [Tarkov Guide](https://tarkov.aquapado.com/guide/en/promo/) topluluk promosyon listesidir. Kullanılabilirlik veya son kullanım garantisi yoktur.
-- Yeniden kurulum için Node.js 26, npm ve Windows .NET Framework 4.x ile proje kökünde aşağıdaki PowerShell komutlarını kullan. OCR için proje kökünde Python 3.13 ile ayrı bir ortam oluştur.
+
+## Geliştiriciler için kaynak koddan derleme
+
+Windows ZIP’ini indirdiysen bu adımları atla. Kaynak kod üzerinde çalışmak için Node.js 26, npm, Windows .NET Framework 4.x ve Python 3.13 x64 kullan. Aşağıdaki komutları proje kökünde PowerShell ile çalıştır.
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r ocr/requirements.txt
+python build-ocr.py runtime
 npm.cmd ci
 node node_modules/electron/install.js
 .\build-reader.ps1

@@ -3,6 +3,7 @@ import {roomCamera,roomLayer,roomContains} from './interior.mjs'
 import {project,invert,floorAt} from './geo.mjs'
 import {render3D,resetScene} from './scene.js'
 import {targetPoints} from './needs.mjs'
+import {drawMines} from './minefields.mjs'
 import {nearbyExits,exitTint,labelLayout,labelAnchor,mapPlaces} from './minimap.mjs'
 const colors={gold:'#ffbe57',blue:'#70d4ff',white:'#f0eee4',purple:'#deb0ff'}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
@@ -86,6 +87,7 @@ function draw(canvas,state,small=false){
    ctx.drawImage(tile.image,0,0);ctx.restore()
   }
  }
+ if(three&&!layer?.room&&cfg.mines!==false)drawMines(ctx,state,xy,w,h)
  if(small)ctx=prepareCanvas(canvas)
  const spacing=s>4?10:s>2?25:s>.6?50:100
  function line(start,end,color,lw=1){
@@ -94,6 +96,7 @@ function draw(canvas,state,small=false){
  const used=[],hits=[],occupied=[],questLabels=[]
  const layout=small?labelLayout(w):null
  const exitColor=exitTint(state.exitVerified)
+ const transitColor='#ff893a'
  let hint=''
  const routing=cfg.routes[state.cfg.map]
  if(routing)for(const leg of state.route||[]){
@@ -135,7 +138,15 @@ function draw(canvas,state,small=false){
    occupied.push({x,y})
    layout.reserve(x,y,size+1)
   }
-  if(icon==='◇'){
+  if(icon==='⇄'){
+   if(!small)used.push([x,y,2*size+4])
+   ctx.fillStyle='#2a1105';ctx.fillRect(x-size,y-size,size*2,size*2)
+   ctx.lineWidth=2;ctx.strokeStyle=transitColor;ctx.strokeRect(x-size,y-size,size*2,size*2)
+   for(const d of [-1,1]){
+    line([x-5*d,y-2*d],[x+5*d,y-2*d],color,1.8)
+    line([x+2*d,y-5*d],[x+5*d,y-2*d],color,1.8)
+   }
+  }else if(icon==='◇'){
    ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4)
    ctx.fillStyle='#092c33';ctx.fillRect(-size/2,-size/2,size,size)
    ctx.strokeStyle=color;ctx.lineWidth=small?1:1.8;ctx.strokeRect(-size/2,-size/2,size,size)
@@ -225,6 +236,7 @@ function draw(canvas,state,small=false){
  if(!small&&state.cfg.spawn)for(const o of a.spawns)dot(o,'S','#a7b6c3','',6)
  if(!small){
   for(const o of state.visibleExits||a.exits)dot(o,'↗',exitColor,o.name,9,state.exitVerified,overview&&state.exitVerified)
+  if(cfg.transits!==false)for(const o of state.transits||[])dot(o,'⇄',transitColor,o.name,9,true,overview)
   for(const o of a.places)dot(o,'','#e7eee9',o.name.toLocaleUpperCase('en'))
  }
  for(const o of state.goals){
@@ -252,6 +264,8 @@ function draw(canvas,state,small=false){
   layout.reserve(21,15,16,10)
   if(three&&!drawing.loaded)layout.reserve(58,15,53,10)
   const exits=nearbyExits(state.miniExits||[],p,xy,valid,w)
+  const transits=cfg.transits===false?[]:nearbyExits(state.transits||[],p,xy,valid,w)
+  for(const {o} of transits)dot(o,'⇄',transitColor,'',8,true,true)
   for(const {o} of exits)dot(o,'↗',exitColor,'',8,true,true)
   function caption(x,y,text,kind='place',edge=false){
    const exit=kind==='exit',quest=kind==='quest'
@@ -267,7 +281,7 @@ function draw(canvas,state,small=false){
     ctx.lineWidth=1;ctx.strokeStyle=exitColor
     ctx.strokeRect(tx-width/2,ty-8,width,16)
    }
-   ctx.fillStyle=exit?exitColor:quest?'#ffc14d':'#f1f6f5'
+   ctx.fillStyle=exit?exitColor:quest?'#ffc14d':kind==='transit'?transitColor:'#f1f6f5'
    ctx.fillText(text,tx,ty+.5,width-8)
    return true
   }
@@ -276,6 +290,7 @@ function draw(canvas,state,small=false){
    hint=(state.exitVerified?'↗ ':msg('Olası ↗')+' ')+Math.round(distance)+' m · '+o.name
    for(const {o,x,y} of exits)caption(x,y,'↗ '+o.name,'exit')
   }
+  for(const {o,x,y} of transits)caption(x,y,o.name,'transit')
   function candidates(list){
    return list.map(o=>({...o,anchor:labelAnchor(xy(o.point),w,o.distance)}))
     .filter(o=>o.anchor&&(!o.anchor.edge||!layer?.room))
