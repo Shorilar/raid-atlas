@@ -182,9 +182,33 @@ module.exports=async(w,app,mini,startRaid,toggle,tip,readItem,focusTest,exitList
     return {x:Math.round(x),y:Math.round(y),width:Math.floor(width),height:Math.floor(height)}
    })()`)
    await capture('woods',bounds)
+   for(const [label,x,y,z,zoom] of [['usec',-327,21,-481,1.25],['west',-535,10,-175,.48],['power',-525,-4,-61,1.15],['depot',610,8,140,.55]]){
+    await run(`(async()=>{const chart=await import('./chart.js')
+     chart.focus({x:${x},y:${y},z:${z}})
+     document.querySelector('#world').zoom(${zoom})
+    })()`)
+    await wait(1100)
+    await capture('mines-'+label,bounds)
+   }
    await click('[data-c=showTransit][data-v="0"]')
    await wait(500)
    if(!await run("document.querySelector('#world').hits.some(h=>h.title==='Transit to Factory'&&Math.abs(h.x-document.querySelector('#world').clientWidth/2)<2)"))throw Error('Transit focus')
+   if(process.argv.includes('--hazards')){
+    for(const [map,label,x,y,z,zoom] of [
+     ['customs','rail',-175,5,-260,.75],['customs','boat',-38,0,165,.65],
+     ['interchange','river',-570,27,73,.6],['reserve','exit',-80,-10,-265,.4],
+     ['streets','klimov',240,5,42,.75],['groundzero','mira',-212,18,-38,.8]
+    ]){
+     await run(`(()=>{const s=document.querySelector('#map');s.value='${map}';s.dispatchEvent(new Event('change',{bubbles:true}))})()`)
+     await wait(2300)
+     await run(`(async()=>{const chart=await import('./chart.js')
+      chart.focus({x:${x},y:${y},z:${z}})
+      document.querySelector('#world').zoom(${zoom})
+     })()`)
+     await wait(1400)
+     await capture('mines-'+label,bounds)
+    }
+   }
    save('Gallery OK');app.quit();return
   }
   const bolt=cards.find(i=>i.short==='Bolts')
@@ -335,8 +359,12 @@ module.exports=async(w,app,mini,startRaid,toggle,tip,readItem,focusTest,exitList
   await wait(1800);await snapMini('woods-measured')
   const exits=['Factory Gate','Bridge V-Ex','Outskirts','Power Line Passage (Flare)']
   exitList(exits.slice(0,1));exitList(exits.slice(1));exitList(['Factory Gate']);exitList([])
-  await wait(600)
-  if(!await run(`document.querySelectorAll('.exitRow').length===4&&${JSON.stringify(exits)}.every(name=>document.querySelector('#world').hits.some(h=>h.title.startsWith(name)))`))throw Error('Lost an active Woods exit')
+  const allVisible=()=>run(`document.querySelectorAll('.exitRow').length===4&&${JSON.stringify(exits)}.every(name=>document.querySelector('#world').hits.some(h=>h.title.startsWith(name)))`)
+  for(let i=0;i<50&&!await allVisible();i++)await wait(100)
+  if(!await allVisible()){
+   await snap('woods-exits-failed')
+   throw Error('Lost an active Woods exit '+await run(`JSON.stringify([[...document.querySelectorAll('.exitRow')].map(b=>b.innerText),document.querySelector('#world').hits.map(h=>h.title).filter(t=>${JSON.stringify(exits)}.some(e=>t.startsWith(e)))])`))
+  }
   const range=async(k,v)=>run(`(()=>{const t=document.querySelector('[data-range="${k}"]');t.value=${v};t.dispatchEvent(new Event('input',{bubbles:true}))})()`)
   await range('radius',20);await range('opacity',.5)
   const close=woodShot.replace('436.88, -18.58, 360.93','-69.87, 26.01, -428.06')

@@ -106,6 +106,32 @@ async function build(map){
  }
  return Array.from(cells.values())
 }
+// The scene pack uses this material on paved surfaces, including concrete
+// aprons. It is a rendering hint only. Never subtract it from a hazard.
+function pavedSurfaces(grid){
+ const surfaces=[]
+ for(const cell of grid)for(const obj of cell.objects){
+  const [r,g,b]=obj.color
+  if(r!==150||g!==148||b!==140||obj.cls>2)continue
+  const {pos,index}=combine([obj],true)
+  const faces=[]
+  let x0=Infinity,z0=Infinity,x1=-Infinity,z1=-Infinity
+  for(let i=0;i<index.length;i+=3){
+   const a=index[i]*3,b=index[i+1]*3,c=index[i+2]*3
+   const u=pos[b]-pos[a],v=pos[b+1]-pos[a+1],w=pos[b+2]-pos[a+2]
+   const s=pos[c]-pos[a],t=pos[c+1]-pos[a+1],q=pos[c+2]-pos[a+2]
+   const normal=w*s-u*q
+   if(Math.abs(normal)<.001||Math.hypot(v*q-w*t,u*t-v*s)>.45*Math.abs(normal))continue
+   for(const j of normal>0?[a,b,c]:[a,c,b]){
+    const x=pos[j],z=-pos[j+2]
+    faces.push(x,pos[j+1],z)
+    x0=Math.min(x,x0);x1=Math.max(x,x1);z0=Math.min(z,z0);z1=Math.max(z,z1)
+   }
+  }
+  if(Math.max(x1-x0,z1-z0)>=12)surfaces.push({x0,x1,z0,z1,faces:new Float32Array(faces)})
+ }
+ return surfaces
+}
 let active,tiles
 if(parentPort)parentPort.on('message',async({map,id,i,batch})=>{
  try{
@@ -123,11 +149,13 @@ if(parentPort)parentPort.on('message',async({map,id,i,batch})=>{
   if(map!==active||!tiles){active=map;tiles=build(map)}
   const grid=await tiles
   if(i===-2){
-   parentPort.postMessage({id,result:grid.map(({x,z,tris},id)=>({x,z,tris,id}))})
+   const pavement=pavedSurfaces(grid)
+   const cells=grid.map(({x,z,tris},id)=>({x,z,tris,id}))
+   parentPort.postMessage({id,result:{cells,pavement}},pavement.map(o=>o.faces.buffer))
    return
   }
   const result=batch.map(key=>combine(grid[key].objects,i===1))
   parentPort.postMessage({id,result},result.flatMap(obj=>Object.values(obj).map(a=>a.buffer)))
  }catch(e){parentPort.postMessage({id,error:e.message})}
 })
-module.exports={files,decode,build,combine}
+module.exports={files,decode,build,combine,pavedSurfaces}

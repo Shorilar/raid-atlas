@@ -60,9 +60,22 @@ function mapLayers(m,en,regions){
    description:('Transit to '+(en[target?.name]||target?.normalizedName||'…'))
   return {...point(t.position),name}
  })
- const mines=(m.hazards||[]).filter(h=>h.hazardType==='minefield'&&h.outline?.length>=3&&h.outline.every(valid))
+ const hasOutline=h=>h.outline?.length>=3&&h.outline.every(valid)
+ const mines=(m.hazards||[]).filter(h=>h.hazardType==='minefield'&&hasOutline(h))
   .map(h=>h.outline.map(point))
- return {transits,mines}
+ // Extract volumes, flare launch areas and sniper triggers are distinct.
+ // The feed only supplies the first and last. Never infer a firing line
+ // from an icon's position, or include the Old Gas Station signal light.
+ const ring=o=>[o.outline.map(p=>[p.x,p.z])]
+ const snipers=(m.hazards||[]).filter(h=>h.hazardType==='sniper'&&hasOutline(h))
+ const flares=(m.extracts||[]).filter(e=>hasOutline(e)&&/\(Flare\)$/i.test(en[e.name]||e.name))
+  .map(e=>({
+   name:en[e.name]||e.name,
+   extraction:e.outline.map(p=>({...point(p),y:e.position.y})),
+   sniper:snipers.filter(h=>require('polygon-clipping').intersection(ring(e),ring(h)).length)
+    .map(h=>h.outline.map(p=>({...point(p),y:e.position.y})))
+  }))
+ return {transits,mines,flares}
 }
 async function sync(mode,local=false){
  if(!Object.hasOwn(modes,mode)) throw Error('Mod tanımsız')

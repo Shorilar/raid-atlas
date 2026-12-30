@@ -42,7 +42,7 @@ export function floorRange(geo,id,p,building){
  return {lo,hi,name:l?.title||geo.floors.base}
 }
 export async function loadDrawing(map){
- const {meta,svg,files}=await window.atlas.call('drawing',map)
+ const {meta,svg,files,perimeter}=await window.atlas.call('drawing',map)
  const geo=prepare(meta)
  const xml=new DOMParser().parseFromString(svg,'image/svg+xml').documentElement
  const layers={}
@@ -64,5 +64,5 @@ export async function loadDrawing(map){
  }
  await Promise.all([make('base',geo.base),...geo.layers.filter(l=>l.svgLayer).map(l=>make(l.id,l.svgLayer))])
  if(!layers.base)throw Error('2D zemin bulunamadı')
- return {geo,layers,files,map}
+ return {geo,layers,files,map,perimeter}
 }

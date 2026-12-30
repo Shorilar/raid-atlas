@@ -1,6 +1,6 @@
 # Raid Atlas · Kullanım kılavuzu
 
-[GitHub](https://github.com/Shorilar/raid-atlas) · [Windows ZIP](https://github.com/Shorilar/raid-atlas/releases/download/v0.1.1/Raid-Atlas-0.1.1-win-x64.zip)
+[GitHub](https://github.com/Shorilar/raid-atlas) · [Windows ZIP](https://github.com/Shorilar/raid-atlas/releases/latest)
 
 ZIP’in tamamını yazma iznin olan bir klasöre çıkar. İlk açılışta haritalar ve kataloglar internetten indirilir. Bir hata alırsan bağlantını kontrol et ve **Tekrar dene** ile devam et. **OCR pakete dahil.** Python, pip veya model kurmana gerek yok. Eşya adını okumak için **F4** ile özelliği aç. **Ayarlar → Raid başında çıkışları otomatik oku** ile çıkış listesinin taranmasını ayrı yönetebilirsin. `runtime` klasörünü uygulamayla birlikte tut.
 
@@ -51,7 +51,9 @@ Ayarlar → Tuş atamaları bölümünde işlemin karşısındaki tuşa tıklay�
 ## Harita ve doğruluk
 
 - **Transit** noktaları 2D ve 3D dünya haritasında turuncu ⇄ simgesi ve hedef haritanın adıyla gösterilir. Yan panelde isme tıklayarak o noktaya odaklan. Minimapte 40 metre içinde görünürler. Transit listesi harita verisinden gelir. O anda kullanılabilir olduğunu oyundan doğrula.
-- **3D mayın bölgeleri** kırmızı çapraz taramayla gösterilir. Katmanlar menüsünden Transit ve Mayın bölgesi görünürlüğünü ayrı değiştirebilirsin. Veri eksik olabilir. Rota hesabı bu alanları otomatik olarak dışlamaz.
+- **3D mayın bölgeleri** harita kenarında kesilir. Kesişen alanların iç çizgileri kaldırılır, girintiler ve boşluklar korunur. Kırmızı tarama mayın bölgesini gösterir. Modelde yol veya beton olarak algılanan yüzeylerle çakışan kısımlar turuncu taranır. Burada da mayın riski olabilir. Rota hesabı bu alanları otomatik olarak dışlamaz.
+- **Flare / Sniper** katmanında yeşil alan çıkışı gösterir. Sarı kesik çizgideki kısa çentikler Sniper bölgesinin içine bakar. Çıkış, Flare atılacak yer ve Sniper sınırı farklı olabilir. Flare için oyundaki bildirimi bekle. Çıkış listesinde bulunmayan bir çıkışın Sniper riski de gösterilir. Woods, Customs, Interchange, Streets of Tarkov ve Ground Zero için veri mevcut.
+- **Katmanlar** menüsünde Transit, Mayın bölgesi ve Flare / Sniper görünürlüğünü ayrı değiştirebilirsin. Kaynak verisi ve harita modeli oyun sürümünden farklı olabilir. İşaretsiz alanların güvenli olduğu veya ateşin tam çizgi üzerinde başlayacağı garanti edilmez.
 
 - **Minimap** etkin profilde raid haritası algılandığında ilk ölçüme kadar genel haritayı gösterir. “Konum bekleniyor” yazarken oyunun kendi ekran görüntüsü tuşunu kullan. Raid Atlas raid sırasında açılırsa o raide ait son görüntüyü arar.
 - **Mavi ok** son EFT ekran görüntüsü alındığı andaki konumu ve yönü gösterir. **Ölçüm** yanındaki saat, görüntünün bilgisayara kaydedildiği zamandır. Oyun içinde hareket ettiğinde ok sabit kalır. Yeni ölçüm için oyunun ekran görüntüsü tuşuna bas. Uygulama dosya adındaki koordinatları ve yönü okur.

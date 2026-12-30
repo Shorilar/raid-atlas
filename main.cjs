@@ -293,7 +293,9 @@ ipcMain.handle('atlas',async(e,op,a,b,c)=>{
    const meta=require('./maps2d/maps.json').flatMap(g=>g.maps).find(m=>m.key===key&&m.projection==='interactive')
    const filename=path.basename(meta.svgPath||'Labs.svg')
    const svg=fs.readFileSync(path.join(__dirname,'maps2d','svg',filename),'utf8')
-   return {meta,svg,files:models.files(a).length}
+   const env=read(path.join(__dirname,'data',a,'model','environment.json'),null)
+   const perimeter=env?.edge?.map(r=>r.map(([x,z])=>[x+env.x0,z+env.z0]))
+   return {meta,svg,files:models.files(a).length,perimeter}
  }
  case 'model':{
   if(!Object.hasOwn(modelsAvailable,a)||![-3,-2,-1,0,1].includes(b))return

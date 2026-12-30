@@ -3,8 +3,8 @@ import {roomCamera,roomLayer,roomContains} from './interior.mjs'
 import {project,invert,floorAt} from './geo.mjs'
 import {render3D,resetScene} from './scene.js'
 import {targetPoints} from './needs.mjs'
-import {drawMines} from './minefields.mjs'
-import {nearbyExits,exitTint,labelLayout,labelAnchor,mapPlaces} from './minimap.mjs'
+import {drawHazards} from './minefields.mjs'
+import {nearbyExits,exitRange,exitTint,labelLayout,labelAnchor,mapPlaces} from './minimap.mjs'
 const colors={gold:'#ffbe57',blue:'#70d4ff',white:'#f0eee4',purple:'#deb0ff'}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 const containers={c_files:'F',c_jacket:'J',c_bag:'B',c_pc:'PC',c_toolbox:'T',c_safe:'S',c_med:'+'}
@@ -63,7 +63,6 @@ function draw(canvas,state,small=false){
   const z=project(geo,o)
   return [w/2+(z.u-cp.u)*s,h/2+((z.v-cp.v)*Math.cos(pitch)-((o.y??center.y??0)-(center.y||0))*Math.sin(pitch))*s]
  }
- ctx.fillStyle='#10191d';ctx.fillRect(0,0,w,h)
  const floor=state.floor
  if(three)render3D(ctx,state,center,s,pitch,redraw,small,geo)
  else{
@@ -87,7 +86,15 @@ function draw(canvas,state,small=false){
    ctx.drawImage(tile.image,0,0);ctx.restore()
   }
  }
- if(three&&!layer?.room&&cfg.mines!==false)drawMines(ctx,state,xy,w,h)
+ if(!layer?.room){
+  const exits=small?state.miniExits:state.visibleExits
+  const showExit=exits?.some(e=>e.flare&&(!small||p&&dist(p,e)<=exitRange))
+  drawHazards(ctx,state,xy,w,h,!!showExit)
+ }
+ ctx.save()
+ ctx.globalCompositeOperation='destination-over'
+ ctx.fillStyle='#10191d';ctx.fillRect(0,0,w,h)
+ ctx.restore()
  if(small)ctx=prepareCanvas(canvas)
  const spacing=s>4?10:s>2?25:s>.6?50:100
  function line(start,end,color,lw=1){
@@ -235,7 +242,7 @@ function draw(canvas,state,small=false){
  }
  if(!small&&state.cfg.spawn)for(const o of a.spawns)dot(o,'S','#a7b6c3','',6)
  if(!small){
-  for(const o of state.visibleExits||a.exits)dot(o,'↗',exitColor,o.name,9,state.exitVerified,overview&&state.exitVerified)
+  for(const o of state.visibleExits||a.exits)dot(o,'↗',exitColor,o.name,9,state.exitVerified,overview&&(state.exitVerified||o.flare))
   if(cfg.transits!==false)for(const o of state.transits||[])dot(o,'⇄',transitColor,o.name,9,true,overview)
   for(const o of a.places)dot(o,'','#e7eee9',o.name.toLocaleUpperCase('en'))
  }

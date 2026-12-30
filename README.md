@@ -1,113 +1,119 @@
-![Raid Atlas — Escape from Tarkov companion](docs/atlas.svg)
+# Raid Atlas
 
 <p align="center">
-  <a href="https://github.com/Shorilar/raid-atlas/releases/download/v0.1.1/Raid-Atlas-0.1.1-win-x64.zip"><strong>↓ Download Windows x64 · Windows için indir</strong></a>
+  <a href="https://github.com/Shorilar/raid-atlas/releases/latest"><strong>Download for Windows x64</strong></a>
+  &nbsp; · &nbsp; <a href="#first-raid">Quick start</a>
+  &nbsp; · &nbsp; <a href="#keyboard-shortcuts">Shortcuts</a>
   &nbsp; · &nbsp; <a href="docs/KULLANIM.md">Türkçe kılavuz</a>
-  &nbsp; · &nbsp; <a href="https://github.com/Shorilar/raid-atlas/releases">Releases</a>
-  &nbsp; · &nbsp; <a href="https://github.com/Shorilar/raid-atlas/issues/1">Help wanted</a>
 </p>
-<p align="center"><b>v0.1.1 &nbsp; / &nbsp; English + Türkçe &nbsp; / &nbsp; 11 maps &nbsp; / &nbsp; Local OCR included</b></p>
 
-**Plan your next stop, find the right floor and decide what to take home.** Raid Atlas is a Windows companion for Escape from Tarkov. It tracks quests from your logs, plots routes on the map and reads item names on your screen.
+**Raid Atlas** is a Windows companion for Escape from Tarkov. Plan a route through Customs, find the right floor in Dorms and check whether you still need those bolts for your Hideout. Your map, quest log and item guide share the same raid profile.
 
-**Haritaya işaret koy, rotanı gör, bulduğun eşyanın ne işe yaradığını öğren.** Görev takibi oyun loglarından otomatik güncellenir. Eşya ve çıkış okuma için gereken Python, RapidOCR ve modeller ZIP’e dahil.
+**11 maps in 2D** · **10 maps in 3D** · **PvE, PvP and PvP Season** · **English and Turkish**
 
-> **[Download the Windows ZIP](https://github.com/Shorilar/raid-atlas/releases/download/v0.1.1/Raid-Atlas-0.1.1-win-x64.zip)** · Extract the entire folder and run **Raid Atlas.exe**. No Python installation. First launch downloads maps and catalogs.  
-> **[Windows ZIP’ini indir](https://github.com/Shorilar/raid-atlas/releases/download/v0.1.1/Raid-Atlas-0.1.1-win-x64.zip)** · Tamamını bir klasöre çıkar ve **Raid Atlas.exe** dosyasını aç. İlk açılışta haritalar ve kataloglar internetten indirilir.
+[![Download the 28-second Raid Atlas overview (MP4)](docs/overview.jpg)](https://github.com/Shorilar/raid-atlas/releases/download/v0.1.3/Raid-Atlas-Overview.mp4)
 
-## Drop a pin, get a route · Otomatik rota
+**New in [v0.1.3](https://github.com/Shorilar/raid-atlas/releases/tag/v0.1.3)** · See flare extracts and sniper boundaries separately, with more precise minefield outlines on 3D terrain.
+
+## First raid
+
+1. Download the **Windows x64 ZIP** from [Releases](https://github.com/Shorilar/raid-atlas/releases/latest). Extract the entire archive to a writable folder and open **Raid Atlas.exe**. Keep the `runtime` folder beside it. The unsigned build includes Python, RapidOCR and the recognition models. Allow about 2 GB of free space and an internet connection for the first map and catalog downloads.
+2. Pick a language and profile. Check the detected EFT installation or select your **Logs** folder. Set your faction to filter quest requirements and enter your station levels under **Settings → Hideout**.
+3. Run EFT in borderless windowed mode. When a raid appears in your logs, Atlas selects the map. Take a screenshot with **EFT’s own screenshot key** to place the blue arrow. Open the world map with **F12** or show the minimap with **F6**.
+
+> **The arrow shows your last measurement.** Atlas reads position and heading from the EFT screenshot filename. Take another screenshot to update it, or use **Position** to set both by hand. Steam and Windows captures may lack coordinates.
+
+## Plan a route through Customs
 
 <table>
 <tr>
-<td width="46%" align="center"><img src="docs/customs-route.png" alt="An orange route from the player to a waypoint on Customs" width="412"></td>
-<td width="54%" valign="top">
+<td width="43%"><img src="docs/customs-route.png" width="412" alt="A walking route from the blue arrow past a quest objective to the first waypoint on Customs"></td>
+<td valign="top">
 
-### Customs · F12 → Route
+### From spawn to your next objective
 
-Select **Route** and click your stops in order. Raid Atlas traces a path along the walking network from your last position. Right-click to remove a marker.
+Open **F12 → Route** and click your stops in order. Atlas starts at the last measured or manually selected position. Without a position, the first pin becomes your start.
 
-**F12 → Rota** ile gitmek istediğin noktaları sırayla işaretle. Atlas son konumundan başlayarak yürüyüş yollarını takip eden çizgiyi otomatik çizer. Konum ölçümün yoksa ilk işaret başlangıç olur.
+A **solid line** follows the walking network. A **dashed line** points toward a stop when Atlas cannot find a connected path. Check doors, switches and hazards yourself. Routes can cross minefields.
 
-**Solid line** · Calculated path  
-**Dashed line** · Direction only, no connected path found
+Right-click a marker to remove it or choose **Remove first** as you progress. Each map remembers its own pins.
 
-Kapıları, şalterleri ve mayınları kontrol et. Rota, mayınlı alanlardan otomatik olarak kaçınmaz.
+### Check the floor
+
+Switch views with **Ctrl + F8**. Right-drag to rotate and tilt the 3D view, hide trees and bushes, or open **3D interiors** to inspect one floor without moving the minimap. Use **F9** to override automatic floor selection.
 
 </td>
 </tr>
 </table>
 
-## Read the map · Haritayı oku
+Explore Customs, Factory, Ground Zero, Interchange, The Lab, Lighthouse, Reserve, Shoreline, Streets of Tarkov and Woods in 2D and 3D. **Terminal** has a 2D map only, without extracts or walking routes.
 
-![Woods in 3D with green extraction points, orange named transits and red hatched minefields](docs/gallery-woods.png)
+## Read the exits and hazards
 
-| Woods · 3D | English | Türkçe |
-| --- | --- | --- |
-| 🟢 **Extract** | See every detected extract on the world map. The minimap shows nearby exits within 40 m. | Dünya haritasında okunan tüm çıkışları, minimapte 40 m içindekileri gör. |
-| 🟠 **Transit** | Orange markers name the destination. Click a transit in the sidebar to center the map. | Turuncu işaretler hedef haritayı gösterir. Yan paneldeki isme tıklayıp geçiş noktasına odaklan. |
-| 🔴 **Minefield** | Red hatching marks mapped minefields in 3D. Routes do not automatically avoid them. | Kırmızı tarama, veride bulunan mayın bölgelerini gösterir. İşaretsiz alanların güvenli olduğu garanti edilmez. |
+| Woods · Exits and transits | Streets · Klimov Street |
+| --- | --- |
+| ![Woods with named transits, extracts and terrain-clipped minefields](docs/gallery-woods.png) | ![Klimov Street showing the green flare extract and a wider yellow sniper boundary](docs/klimov-street.png) |
+| Select an orange transit in the sidebar to center its destination marker. Red hatching follows the terrain. Amber hatching marks possible mine risk on paved surfaces. | Green marks the extraction area. The ticks on the dashed yellow boundary point into the sniper zone. Wait for the in-game flare prompt before firing. |
 
-Switch between **11 2D maps** and **10 3D scenes** with **Ctrl + F8**. Rotate the view, inspect individual floors or hide vegetation. Terminal is 2D only.
+- **Extract reader.** Enable **Read extracts at raid start** to scan the English or Turkish exit list locally. Atlas checks the top-right corner early in the raid and can recover the list from up to three EFT screenshots taken in the first 20 seconds. Press **O** twice in EFT to show the list again.
+- **Minimap.** Nearby exits and transits appear within 40 m of the last position. Filled green arrows indicate names read from the list. Outlines mark possible exits. The world map shows the full detected list. Move, resize or dim the minimap, then lock it to pass clicks through to the game.
+- **Layers.** Toggle transits, 3D minefields and flare/sniper zones separately. Add PMC spawns, locked doors, stairs, stashes, containers and possible loot locations. Flare data covers Woods, Customs, Interchange, Streets and Ground Zero.
+
+Map data can lag behind game updates. Check extraction conditions in EFT. An unmarked area can still be dangerous, and a loot marker shows a possible spawn.
+
+## Follow a quest from the log to the room
+
+| Chumming · Customs | Profile progress |
+| --- | --- |
+| ![Chumming tooltip showing the microwave on the third floor of Dorms and three Golden neck chains](docs/gallery-goal.png) | ![Example dashboard with seven active quests and 42 completed quests](docs/gallery-progress.png) |
+| Hover over **!** to see the action, floor and quantity. For Chumming, bring **three Golden neck chains** to the microwave on the third floor of Dorms. | Atlas reads quest starts, completions and failures from available EFT logs. Switch profiles without mixing histories. Correct missing records manually and tick off individual objectives. |
+
+Search by quest, trader or map and filter by status. When an item has several possible locations, the gold marker gives you a starting point and turquoise diamonds show alternatives. **Show locations** frames the options together or opens a 3D cutaway when they share a floor.
+
+## Keep it or sell it?
+
+Press **F4** to enable item recognition. With EFT in the foreground, pause over an item name. RapidOCR reads a small area near the cursor on your PC. If the match is ambiguous, search the **Item guide** in English or Turkish.
+
+| Flea market and Hideout | Keys and quests |
+| --- | --- |
+| ![Bolts with flea price, trader offer, fee and remaining upgrades](docs/price-en.png) | ![Dorm room 220 key with map and Chemical quest requirements](docs/gallery-key.png) |
+| Compare the latest low offer, 24-hour average, estimated fee, net proceeds and best trader offer. Upgrades disappear as you record station levels. | See where a key is used and which quests still require it. Active quests come first. Completed steps reduce the remaining count. |
+| **Ammunition** | **Armor and plates** |
+| ![M855A1 penetration, damage, armor damage and velocity](docs/gallery-ammo.png) | ![Osprey carrier with default class and built-in soft armor](docs/gallery-carrier.png) |
+| Compare penetration, damage, armor damage and velocity. Shotgun loads show pellet count and damage per pellet. | Check a carrier’s default class, built-in soft armor or an individual plate’s class. Recognition reads the name only. Equipped plates, durability and inventory quantities are unknown. |
 
 <details>
-<summary><b>Explore Customs in 3D · Customs’ı yakından gör</b></summary>
+<summary><strong>More examples · Plates and community promo codes</strong></summary>
 
-![Customs industrial yard in Raid Atlas](docs/quality-site.png)
-
-*3D data by [Caleb Hnatiw](https://calebhnatiw.github.io/eft/).*
+| Plate details | Dashboard |
+| --- | --- |
+| ![SAPI plate class and outstanding quest requirements](docs/gallery-plate.png) | ![Community promo code list with copy buttons](docs/gallery-promo.png) |
+| Check a plate’s class alongside outstanding quest requirements. | Browse offers below the 24-hour average and copy community promo codes. Codes can expire. |
 
 </details>
 
-## Follow your quests · Otomatik görev takibi
+Prices and profiles shown here are examples. Atlas refreshes the selected mode every 20 minutes or on demand. Fees estimate a single item before Hideout discounts. Check the scan time before selling.
 
-<table>
-<tr><td width="56%"><img src="docs/gallery-goal.png" alt="Chumming objective at Dorms with the requested item, floor and quantity"></td><td width="44%"><img src="docs/gallery-progress.png" alt="Sample profile showing completed and active quests"></td></tr>
-<tr><td valign="top"><b>Hover a quest marker.</b> For Chumming, the tooltip tells you to stash three Golden neck chains in the microwave on the third floor of Dorms.</td><td valign="top"><b>Automatic progress.</b> Raid Atlas reads start, completion and failure events from available EFT logs. PvE, PvP and PvP Season have separate histories.</td></tr>
-<tr><td valign="top">Haritada <b>!</b> simgesine gel. Hangi kata gideceğini, hangi eşyadan kaç tane gerektiğini ve ne yapacağını görev açıklamasından öğren.</td><td valign="top">Görev durumları oyun loglarından güncellenir. Eksik kayıtları elle düzeltebilir ve bitirdiğin adımları işaretleyebilirsin.</td></tr>
-</table>
+## Keyboard shortcuts
 
-## Keep it or sell it? · Eşya kartları
+Change bindings under **Settings → Key bindings**. **Ctrl + Shift + M** is reserved as a backup for the world map.
 
-Press **F4** to enable local item recognition. Hold the cursor near an item name while EFT is in the foreground. You can also search the item guide in English or Turkish.
+| Default | Action |
+| --- | --- |
+| **F12** / **Esc** | Toggle the world map / close it |
+| **F6** / **F7** | Show or hide the minimap / move or lock it |
+| **F9** | Cycle floors and automatic selection |
+| **F10** / **F11** | Zoom in / out |
+| **Ctrl + F10** / **Ctrl + F11** | Increase / decrease minimap size |
+| **Ctrl + Shift + F10** / **Ctrl + Shift + F11** | Increase / decrease opacity |
+| **Ctrl + F8** / **Ctrl + F9** | Switch 2D and 3D / center on the player |
+| **F4** | Toggle item recognition |
 
-**F4** ile eşya okumayı aç. Oyun ön plandayken imleci eşyanın adında kısa süre beklet. Flea fiyatını, 24 saatlik ortalamayı, tahmini komisyonu ve en iyi Trader teklifini karşılaştır.
+## Privacy and feedback
 
-<table>
-<tr><th width="50%">Ammo · Mühimmat</th><th width="50%">Armor · Zırh</th></tr>
-<tr><td align="center"><img src="docs/gallery-ammo.png" width="352" alt="M855A1 with 44 Penetration, 49 Damage, 47 Armor damage and 945 m/s Velocity"></td><td align="center"><img src="docs/gallery-carrier.png" width="352" alt="Osprey with default armor class 5 and soft armor 3"></td></tr>
-<tr><td valign="top"><b>M855A1</b> · Compare Penetration, Damage, Armor damage and Velocity. Bu örnekte Penetration değeri 44.</td><td valign="top"><b>Osprey MK4A</b> · Compare the default armor class with Soft armor. Kart standart donanımı gösterir. Takılı plakaları okumaz.</td></tr>
-<tr><th>Keys · Anahtarlar</th><th>Plates · Zırh plakaları</th></tr>
-<tr><td align="center"><img src="docs/gallery-key.png" width="352" alt="Dorm room 220 key is used on Customs for Chemical Parts 1 and 2"></td><td align="center"><img src="docs/gallery-plate.png" width="352" alt="SAPI level III+ plate with Plate class 5 and relevant quests"></td></tr>
-<tr><td valign="top"><b>Dorm room 220 key</b> · See the map and related quests together. Customs’ta kullanılan anahtarın Chemical - Part 1 ve Part 2 ile ilişkisini gör.</td><td valign="top"><b>SAPI level III+</b> · Check Plate class and outstanding quest requirements. Plakanın sınıfını ve görevlerde gereken adetleri karşılaştır.</td></tr>
-<tr><th>Hideout · Bolts</th><th>Dashboard · Promo codes</th></tr>
-<tr><td align="center"><img src="docs/price-en.png" width="352" alt="Bolts price comparison and remaining Hideout upgrade requirements"></td><td align="center"><img src="docs/gallery-promo.png" width="352" alt="Community promo codes with a copy button for each code"></td></tr>
-<tr><td valign="top">Set station levels in <b>Settings → Hideout</b>. Tamamladığın geliştirmeler karttan kalkar. Kalan ihtiyaçları istasyon, seviye ve adetle gör.</td><td valign="top">Copy a code from the dashboard in one click. Ana merkezde topluluk kodlarını görüp kopyala. Kodlar zamanla geçersiz olabilir.</td></tr>
-</table>
+Log parsing, screenshot filename processing and OCR run locally. Atlas contacts external services for maps, catalogs, market data, icons and promo codes. The interface and objective descriptions follow your language setting. Game names and equipment terms stay in English.
 
-*Screenshots show example profiles, prices and codes. Game names and equipment terms stay in English in both interface languages.*
-
-## First raid · İlk raid
-
-1. Extract the [Windows x64 ZIP](https://github.com/Shorilar/raid-atlas/releases/download/v0.1.1/Raid-Atlas-0.1.1-win-x64.zip) to a writable folder. Keep **runtime** and the other folders beside **Raid Atlas.exe**. The build is unsigned. Allow about 2 GB of free space during extraction and setup.
-2. Choose English or Türkçe, pick a profile and check the game or Logs folder. Use borderless windowed mode. The extract reader can be switched on or off separately in Settings.
-3. Take a screenshot with **EFT’s own screenshot key** to update the blue arrow. The filename supplies position and heading. The arrow stays at that measurement until another screenshot or manual correction.
-
-| Shortcut | Action | İşlem |
-| --- | --- | --- |
-| **F12** | World map | Dünya haritası |
-| **F6 / F7** | Toggle / move minimap | Minimap aç, kapat veya taşı |
-| **F9** | Change floor | Kat değiştir |
-| **Ctrl + F8** | 2D / 3D | Harita görünümünü değiştir |
-| **F4** | Toggle item OCR | Eşya adı okumayı aç veya kapat |
-
-**Privacy** · Log parsing and OCR run locally. The app contacts external services for maps, catalogs, prices, icons and promo codes. [Türkçe kullanım kılavuzu →](docs/KULLANIM.md)
-
-## To-do · Yardım arıyoruz
-
-- [ ] **[How can the minimap marker follow the player between screenshots?](https://github.com/Shorilar/raid-atlas/issues/1)** We welcome ideas based on permitted, player-visible signals. How would you measure drift, show uncertainty and correct an estimate when the next screenshot arrives?
-- [ ] **[Minimapteki ok oyuncu yürüdükçe nasıl güncellenebilir?](https://github.com/Shorilar/raid-atlas/issues/1)** Son konum ölçümünden sonra ok sabit kalıyor. Hata payını ve kat değişimlerini nasıl ele alırdın? Fikirlerini veya kişisel veri içermeyen test örneklerini paylaş.
-
-The scope is the map marker only. Please leave game controls, memory, network traffic and anti-cheat systems untouched. Keep personal logs and screenshots out of issues and pull requests.
+[Report an issue](https://github.com/Shorilar/raid-atlas/issues) with the app version, mode, map and steps to reproduce it. Keep personal logs and screenshots private. We welcome [ideas for improving the minimap between screenshots](https://github.com/Shorilar/raid-atlas/issues/1) using player-visible information. Leave game controls, memory, network traffic and anti-cheat systems untouched.
 
 ## Build from source
 

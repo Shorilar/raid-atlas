@@ -3,6 +3,7 @@ let raidExits=null,readFailed=false
 import {roomLayer,commonFloor} from './interior.mjs'
 import {requirement,goalsFor,hideoutLevels,remainingUpgrades,armorStats} from './needs.mjs'
 import {exitRange,exitTint} from './minimap.mjs'
+import {exitAnchor} from './minefields.mjs'
 import {project,floorAt,floorRange,loadDrawing} from './geo.mjs'
 import {chart,centerMap,focus,focusGoal,resetChart} from './chart.js'
 const api=window.atlas,call=api.call,$=s=>document.querySelector(s),app=$('#app')
@@ -22,6 +23,7 @@ cfg.routes??={}
 cfg.exitNames??=true
 cfg.transits??=true
 cfg.mines??=true
+cfg.flareZones??=true
 delete cfg.walkSpeed
 delete cfg.runSpeed
 cfg.miniSize??=264;cfg.iconScale??=55;cfg.opacity??=.72
@@ -72,12 +74,13 @@ function update(){
  state.markers=cfg.marks[map]??=[]
  state.transits=data.layers?.[map]?.transits||[]
  state.mines=data.layers?.[map]?.mines||[]
+ state.flares=data.layers?.[map]?.flares||[]
  const eligible=active.filter(t=>!profile().faction||!['USEC','BEAR'].includes(t.faction)||t.faction===profile().faction)
  state.goals=goalsFor(eligible,map,profile().objectives)
 }
 async function catalog(){
  data=await call('data',mode);update()
- if(!data.layers||!data.updated||Date.now()-Date.parse(data.updated)>20*60*1000)call('refresh',mode)
+ if(!data.layers?.woods?.flares||!data.updated||Date.now()-Date.parse(data.updated)>20*60*1000)call('refresh',mode)
 }
 function languagePicker(){
  return `<label class="row tight language">${icon('languages')}<span>${msg('Dil')}</span>${select('language',{tr:'Türkçe',en:'English'},language)}</label>`
@@ -136,7 +139,17 @@ function availableExits(){
 function exitList(){
  const all=data?.exits?.[map]||state.area?.exits||[]
  const read=availableExits()
- return read?.length?all.filter(e=>read.includes(e.name)):all.filter(e=>!e.scav)
+ const listed=read?.length?all.filter(e=>read.includes(e.name)):all.filter(e=>!e.scav)
+ const d=state.drawing
+ if(!d?.perimeter||!state.flares?.length)return listed
+ if(d.anchorSource!==state.flares){
+  d.anchorSource=state.flares
+  d.anchors=state.flares.map(f=>({name:f.name,point:exitAnchor(f,d.perimeter,state.mines)}))
+ }
+ return listed.map(e=>{
+  const anchor=d.anchors.find(a=>a.name===e.name||e.aliases?.includes(a.name))
+  return anchor?.point?{...e,...anchor.point,flare:true,note:'Flare kullanacağın yeri oyundaki bildirimden doğrula.'}:e
+ })
 }
 function exitPanel(){
  const verified=availableExits()?.length
@@ -390,6 +403,7 @@ function world(){
  ${state.preview?'':`<div class="line"><small>${msg('Kat seçimi')}</small>`+floorSelect()+'<p>'+esc(floorInfo())+`</p></div>`}
  ${state.pos?'<p class="green" id="nearest">'+esc(state.nearest)+`</p>`:`<p>${msg('Konumunu güncellemek için oyunda ekran görüntüsü al. Elle seçim için Konum ile yerini ve yönünü işaretle.')}</p>`}
  ${routePanel()}
+ ${state.flares.length&&cfg.flareZones?`<div class="line"><b class="green">▧ Flare</b> · <b class="gold">┅ Sniper</b><p>${msg('Yeşil alan çıkış bölgesi, kesik sarı çizgi Sniper sınırıdır. Flare kullanacağın yeri oyundaki bildirimden doğrula.')}</p></div>`:''}
  ${exitPanel()}
  ${transitPanel()}
  <div class="line"><small>${msg('PMC doğuşu')}</small>${select('spawn',{'':msg('Başlangıç seç…'),...Object.fromEntries((a?.spawns||[]).map((p,i)=>['s'+i,'PMC '+(i+1)+' · '+Math.round(-p.x)+', '+Math.round(p.z)]))},'')}
@@ -397,10 +411,10 @@ function world(){
  <details open><summary>Minimap</summary>${miniControls()}</details>
  <details open><summary>${msg('Aktif görevler')} · ${new Set(state.goals.map(g=>g.quest)).size}</summary>
  ${state.goals.map(o=>`<div class="line"><div>${esc(o.name)}</div>${locations(o.id)||btn('seeGoal',msg('Haritada göster'),'locate','ghost full',o.id)}${btn('objective',msg('Tamamla'),'check','ghost',o.id)}</div>`).join('')||`<p>${msg('Bu haritada konumlu aktif görev yok.')}</p>`}
- </details><details open><summary>${msg('Katmanlar')}</summary>${toggle('mini','Minimap')}${toggle('exitNames',msg('Çıkış isimleri'))}${toggle('transits','Transit')}${state.mines.length?toggle('mines','3D · '+msg('Mayın bölgesi')):''}${toggle('loot',msg('Loot ve stash'))}${toggle('locks',msg('Kilitli kapılar'))}${toggle('stairs',msg('Merdivenler'))}${toggle('spawn',msg('PMC doğuşları'))}${toggle('autoFloor',msg('Otomatik kat'))}
+ </details><details open><summary>${msg('Katmanlar')}</summary>${toggle('mini','Minimap')}${toggle('exitNames',msg('Çıkış isimleri'))}${toggle('transits','Transit')}${state.flares.length?toggle('flareZones','Flare / Sniper'):''}${state.mines.length?toggle('mines','3D · '+msg('Mayın bölgesi')):''}${toggle('loot',msg('Loot ve stash'))}${toggle('locks',msg('Kilitli kapılar'))}${toggle('stairs',msg('Merdivenler'))}${toggle('spawn',msg('PMC doğuşları'))}${toggle('autoFloor',msg('Otomatik kat'))}
 </details>
  ${btn('undo',msg('Son işareti kaldır'),'undo-2','full mt')}</div></div>
- <div class="foot"><b class="gold">${msg('! Görev')}</b><b style="color:#59e0e5">${msg('◇ Olası konum')}</b><b class="green">${msg('↗ Çıkış')}</b><b style="color:#ff984f">⇄ Transit</b>${cfg.three&&cfg.mines&&state.mines.length?'<b style="color:#ff6971">▨ '+msg('Mayın bölgesi')+'</b>':''}<b style="color:#76d9ff">${msg('K Kilit')}</b><b style="color:#d9a7ff">■ Stash</b><span style="color:#56eeea">• Loot</span><span style="color:#ffcd70">${msg('□ Kutu')}</span><span>${msg('↑ ↓ Merdiven')}</span><span>${msg('Sürükle · Tekerlekle yakınlaş · Sağ tıkla sil')}</span></div>`
+ <div class="foot"><b class="gold">${msg('! Görev')}</b><b style="color:#59e0e5">${msg('◇ Olası konum')}</b><b class="green">${msg('↗ Çıkış')}</b><b style="color:#ff984f">⇄ Transit</b>${cfg.three&&cfg.mines&&state.mines.length?'<b style="color:#ff6971">▨ '+msg('Mayın bölgesi')+'</b><b style="color:#ffaf58">▨ '+msg('Yol üzerinde mayın riski')+'</b>':''}<b style="color:#76d9ff">${msg('K Kilit')}</b><b style="color:#d9a7ff">■ Stash</b><span style="color:#56eeea">• Loot</span><span style="color:#ffcd70">${msg('□ Kutu')}</span><span>${msg('↑ ↓ Merdiven')}</span><span>${msg('Sürükle · Tekerlekle yakınlaş · Sağ tıkla sil')}</span></div>`
 }
 function display(){
  if(page==='setup'){profileEdit??=structuredClone(cfg.profiles);app.innerHTML=setup()}
@@ -428,7 +442,8 @@ function locateFloor(building){
  const floor=manualFloor!=='auto'?manualFloor:auto?floorAt(geo,p,state.floor):floorAt(geo,null)
  state.building=auto&&building?building:null
  state.floor=floor
- state.layer=(floor!=='base'||(auto&&building)||manualFloor==='base')?floorRange(geo,floor,p,auto?building:null):null
+ const overview=cfg.three&&!p&&manualFloor==='auto'
+ state.layer=!overview&&(floor!=='base'||(auto&&building)||manualFloor==='base')?floorRange(geo,floor,p,auto?building:null):null
 }
 function quickPaint(){
  const p=state.pos

@@ -25,12 +25,16 @@ function surface(d){
  const g=new T.PlaneGeometry(width,depth,a,b)
  g.rotateX(-Math.PI/2);g.translate(x0+width/2,0,-z0-depth/2)
  const v=g.attributes.position
+ const missing=new Uint8Array(v.count)
  for(let row=0;row<=b;row++)for(let col=0;col<=a;col++){
   const ix=Math.min(t-1,Math.floor((b-row)*t/b))*w+Math.min(w-1,Math.floor(col*w/a))
   let h=y[ix]
   if(h<-999)for(const delta of [-1,1,w,-w,w+1,-w-1])if(y[ix+delta]>-999){h=y[ix+delta];break}
-  v.setY(row*(a+1)+col,h<-999?0:h-.2)
+  const index=row*(a+1)+col
+  missing[index]=h<-999
+  v.setY(index,missing[index]?0:h-.2)
  }
+ g.userData.missing=missing
  return new T.Mesh(g,new T.MeshBasicMaterial({map:tex,alphaTest:.4,side:T.DoubleSide}))
 }
 // Keep native elevation samples for the close view and share textures across patches.
@@ -77,7 +81,6 @@ async function addGround(target,drawing,land){
  const [tiles,extra]=await Promise.all([window.atlas.call('model',drawing.map,-1),environment(drawing.map).catch(e=>console.warn(e.message))])
  if(scene!==target){extra?.area.dispose();extra?.outline.dispose();return}
  drawing.environment=!!extra
- drawing.tiles=tiles
  if(extra){
   env=extra
   foliage=forest(extra.trees)
@@ -127,6 +130,10 @@ async function addGround(target,drawing,land){
  }))
  if(scene!==target){for(const o of surfaces.flat()){o.geometry.dispose();o.material.map.dispose();o.material.alphaMap.dispose();o.material.dispose()}return}
  base.visible=false
+ drawing.mineTerrain=tiles.map(({x0,z0,count,size},i)=>({
+  left:-x0-size,top:z0+size,cols:count,rows:count,width:size,depth:size,
+  span:surfaces[i][0].span,patches:surfaces[i]
+ }))
  groundGroup.add(...surfaces.flat())
 }
 // Classify the source ground texture before lighting, so gravel and foliage
@@ -204,8 +211,9 @@ function fail(target,state,error,redraw){
 async function fill(state,drawing,redraw){
  const target=scene
  try{
-  const [cells]=await Promise.all([window.atlas.call('model',drawing.map,-2),addGround(target,drawing,state.land).catch(e=>console.warn(e.message))])
+  const [{cells,pavement}]=await Promise.all([window.atlas.call('model',drawing.map,-2),addGround(target,drawing,state.land).catch(e=>console.warn(e.message))])
   if(scene!==target)return
+  drawing.pavement=pavement
   grid=cells
   for(const cell of cells)cell.distance=Infinity
   await pump(target,state,redraw)
@@ -293,6 +301,7 @@ export function render3D(ctx,state,center,zoom,pitch,redraw,mini,geo){
  }
  if(active!==drawing){
   resetScene();active=drawing;scene=new T.Scene()
+  drawing.pavement=null
   material=makeMaterial()
   models=new T.Group();groundGroup=new T.Group()
   sun=new T.DirectionalLight(0xffefd9,3.18)
@@ -304,6 +313,10 @@ export function render3D(ctx,state,center,zoom,pitch,redraw,mini,geo){
   fillLight.position.set(.7,.45,.75)
   scene.add(groundGroup,models,sun,sun.target,fillLight,new T.HemisphereLight(0xe3efff,0xb4ac9d,1.95))
   base=surface(land);groundGroup.add(base)
+  // Streets and Ground Zero have no detailed terrain tiles. Use the same
+  // navigation surface that is rendered there, excluding missing vertices.
+  const {width, height:depth, widthSegments:cols, heightSegments:rows}=base.geometry.parameters
+  drawing.mineTerrain=[{left:land.x0,top:land.z0+depth,width,depth,cols,rows,base}]
   drawing.loaded=false
   fill(state,drawing,redraw)
  }
